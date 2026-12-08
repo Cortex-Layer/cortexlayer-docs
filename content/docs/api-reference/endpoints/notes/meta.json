@@ -1,0 +1,12 @@
+{
+  "title": "Notes",
+  "description": "Markdown notes, private or in a hive mind, edited live by people and agents.",
+  "pages": [
+    "listNotes",
+    "createNote",
+    "getNote",
+    "deleteNote",
+    "appendNote",
+    "editNoteSection"
+  ]
+}

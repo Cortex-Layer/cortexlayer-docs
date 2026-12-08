@@ -1,0 +1,7 @@
+{
+  "title": "Hive minds",
+  "description": "Shared memory pools for a team. Pass a hive mind's `org_id` as `project_id` on search, pages, graph, notes and libraries. Creating, inviting and billing are done in the web app.",
+  "pages": [
+    "listHiveMinds"
+  ]
+}

@@ -1,6 +1,6 @@
 ---
-title: Connect Claude Desktop, Cursor or any MCP client
-description: Just the link, not an SDK rewrite — paste the server URL and approve over OAuth.
+title: Connect Claude, ChatGPT or any MCP client
+description: Paste one URL and approve over OAuth. No SDK, and no key for Claude or ChatGPT.
 icon: Plug
 ---
 
@@ -10,29 +10,61 @@ Cortex is an MCP server at:
 https://mcp.cortexlayer.net/mcp
 ```
 
-Point any MCP client at that URL. What happens next depends on whether the client supports OAuth
-(no key needed) or expects a static key in its config.
+Claude and ChatGPT sign in to your Cortex account over OAuth: you paste the URL, approve the
+connection once, and you're done. Clients that read a JSON config file (Cursor, Claude Code,
+Hermes) send an API key instead.
 
-## Claude (web, mobile, desktop)
+<Callout title="The quick way" type="info">
+  Signed in to the app? Open [**Setup**](https://app.cortexlayer.net/setup): it has a copy button
+  for the URL, a button that opens the right settings page in Claude or ChatGPT, and the same steps
+  as below.
+</Callout>
 
-Uses your Cortex account directly. No API key, no client ID to paste anywhere.
+## Claude (web, desktop, mobile)
 
-1. In Claude, open **Settings → Connectors** and add a custom connector.
-2. Paste the server URL above and add it. Leave the advanced settings empty.
-3. Claude opens a page on the Cortex web app asking you to approve the connection. Check that it
+Works on every Claude plan. On the Free plan you can add one custom connector.
+
+1. Open [**claude.ai/settings/connectors**](https://claude.ai/settings/connectors) and choose
+   **Add custom connector**.
+2. Name it `CortexLayer`, paste the server URL above and choose **Add**. Leave **Advanced
+   settings** empty.
+3. Choose **Connect**. A CortexLayer page opens and asks you to approve the connection. Check it
    shows your account, then choose **Allow**.
-4. Turn the connector on in a chat. The first time, Claude asks permission to use each Cortex
-   tool.
+4. In a chat, turn the connector on from the tools menu. The first time, Claude asks before it uses
+   each Cortex tool.
 
-If your version of Claude asks for a client ID under Advanced settings, most register
-themselves automatically — check the [Setup page](https://www.cortexlayer.net/app/setup) in the
-web app (signed in) for one specific to your account, and leave the secret field blank.
+Connectors added on claude.ai also work in the Claude desktop and mobile apps.
+
+<Callout title="On a Team or Enterprise plan?">
+  An owner adds the connector once for the organization in the same settings page; each member then
+  chooses **Connect** and approves it with their own Cortex account.
+</Callout>
+
+## ChatGPT
+
+ChatGPT adds custom MCP servers from **Plugins**, on the web. OpenAI offers this on **Business**,
+**Enterprise** and **Edu** workspaces; your workspace admin may need to allow it first (the
+**Create plugins with MCPs** permission).
+
+1. Open [**chatgpt.com/plugins**](https://chatgpt.com/plugins), choose the **+** button, then
+   **Add custom MCP server**.
+2. Name it `CortexLayer` and add a short description, for example *Long-term memory, notes and
+   libraries*.
+3. Under **Connection**, paste the server URL above (including `/mcp`).
+4. For authentication choose **OAuth**. ChatGPT registers itself, so there's no client ID or
+   secret to fill in.
+5. Read the warning, choose **I understand and want to continue**, then **Create as a plugin**.
+6. ChatGPT opens a CortexLayer page asking you to approve the connection. Choose **Allow**.
+7. In a new chat, type `@` and pick **CortexLayer**.
+
+Cortex issues refresh tokens, so ChatGPT stays connected; you won't need to approve it again
+unless you revoke it.
 
 ## Cursor and other MCP clients (`mcp.json`)
 
-Clients that read a JSON config and don't do the OAuth dance yet take a static API key instead.
-Create one on the [**Setup**](https://www.cortexlayer.net/app/setup) or
-[**Keys**](https://www.cortexlayer.net/app/keys) page of the Cortex web app, then add:
+Clients that read a JSON config take an API key. Create one on the
+[**Setup**](https://app.cortexlayer.net/setup) or [**API keys**](https://app.cortexlayer.net/keys)
+page, then add:
 
 ```json title="mcp.json"
 {
@@ -45,23 +77,36 @@ Create one on the [**Setup**](https://www.cortexlayer.net/app/setup) or
 }
 ```
 
-Claude Code and Hermes are two API-key clients with their own quickstart pages:
-[Claude Code](/docs/agents/claude-code), [Hermes](/docs/agents/hermes).
+A key can be limited to one library or folder, read-only or read-write: see
+[Libraries → Limit a key](/docs/guides/libraries#limit-an-api-key).
+
+Claude Code and Hermes have their own quickstarts: [Claude Code](/docs/agents/claude-code),
+[Hermes](/docs/agents/hermes).
 
 ## What your agent gets
 
-Five tools, all scoped to your account: `memory_add`, `memory_retrieve`, `memory_update`,
-`memory_delete` and `memory_relink`. The web dashboard is read-only — adding, editing and deleting
-memories happens through a connected agent.
+Tools for three things, all scoped to your account and the hive minds you belong to:
+
+- **Memory**: `memory_add`, `memory_retrieve`, `memory_update`, `memory_delete`, `memory_relink`,
+  `memory_list_projects`, plus `search` and `fetch` (the pair ChatGPT uses for deep research).
+- **Notes**: `notes_search`, `notes_read`, `notes_create`, `notes_append`, `notes_edit_section`.
+- **Libraries**: `library_search`, `library_list`, `library_read`, `library_write`,
+  `library_edit_section`, `library_history`, `library_restore`, and more.
+
+Details and arguments: [MCP tools](/docs/mcp/tools).
 
 ## Check that it works
 
 1. Tell your agent: *"Use Cortex to remember that I prefer dark mode."*
 2. In a new conversation, ask: *"What do I prefer for my editor theme?"*
-3. Open [Memory](https://www.cortexlayer.net/app/memory) or
-   [Graph](https://www.cortexlayer.net/app/graph) in the web app to see what was stored and how
-   memories link together.
+3. Open [Memories](https://app.cortexlayer.net/memory) or
+   [Graph](https://app.cortexlayer.net/graph) in the app to see what was stored and how memories
+   link together.
 
-Used Cortex with an API key before and now want to sign in with an account? Sign in and attach the
-old key once on the [Memory](https://www.cortexlayer.net/app/memory) page to bring those memories
-into the signed-in account.
+To use a hive mind, ask your agent *"Which Cortex hive minds am I in?"* and tell it which one to
+use. See [Hive minds](/docs/guides/hive-minds).
+
+## Disconnect
+
+Remove the connector in Claude or ChatGPT's settings. To cut off an API key, revoke it on
+[API keys](https://app.cortexlayer.net/keys).

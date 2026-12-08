@@ -1,0 +1,70 @@
+---
+title: Libraries
+description: Folders of files synced across your computers, searchable by agents, with every version kept.
+icon: Library
+---
+
+A library is a folder of files: markdown, text, code, images, PDFs. The
+[desktop app](/docs/guides/desktop-app) keeps it in sync on each of your computers; the web app
+opens and edits it in the browser; agents read, search and write it through MCP or the API.
+
+Libraries are knowledge, kept apart from memory: a file is **not** copied into your memories.
+Agents reach files with the `library_*` tools, and memories with `memory_*`.
+
+## Private or shared
+
+A library belongs to you, or is shared with a [hive mind](/docs/guides/hive-minds), where every
+member can read and write it. Each hive mind starts with a default library, and you and each hive
+mind have a **Notes** library holding every [note](/docs/guides/notes) as a file.
+
+## Search
+
+Files are split at headings and indexed by keywords and by meaning a moment after each save.
+`library_search` (MCP) and `GET /v1/libraries/search` (REST) return the file, the heading and the
+line range of each hit, so an agent can read just that part with `library_read` and `lines`.
+
+## Links and the graph
+
+Markdown links between files (`[[Other note]]` or `[text](other.md)`) are tracked both ways. The
+app's **Graph** view draws them; `library_backlinks` shows what links to a file, and
+`library_orphans` finds files with no links and links that name no file.
+
+## Edits from several places
+
+Two computers, or a person and an agent, can change the same file at once:
+
+- Changes to different lines of a text file are merged.
+- Changes to the same lines keep the current file and save the other side as
+  `Name (conflict, <computer>, <date>).ext`, so nothing is lost.
+- An agent must send the `base_version` it read before replacing a file, so it can't overwrite
+  a change it never saw.
+
+## History and restore
+
+Every version of every file is kept, with who wrote it: you in the app, one of your computers, or
+an agent (and which API key or connector). In the app, open a file's **History** to see a diff of
+any version and restore it. Agents use `library_history` and `library_restore`; restoring makes
+the old version current again as a new version, so nothing in between is lost. Deleted files can
+be restored the same way.
+
+## Limit an API key
+
+By default an API key can reach everything you can. You can limit a key to one library or one
+folder, read-only or read-write, for example to give a coding agent only `projects/website/`.
+This is set over the API with a web sign-in token (there's no screen for it in the app yet):
+
+```bash
+curl -X PUT https://api.cortexlayer.net/v1/keys/KEY_ID/grants \
+  -H "Authorization: Bearer $FIREBASE_ID_TOKEN" -H "Content-Type: application/json" \
+  -d '{"grants": [{"library": "LIBRARY_ID", "path_prefix": "projects/website/", "mode": "write"}]}'
+```
+
+`mode` is `read` or `write` (which includes read); `path_prefix: ""` is the whole library; `[]`
+lifts the limit. Outside its grants a key gets `403`, and libraries it has no grant for look as if
+they don't exist. Grants apply to API keys only, not to Claude or ChatGPT connected over OAuth.
+
+## Limits
+
+Files up to 50 MB. Paths are unique ignoring case and must be valid on Windows.
+
+All endpoints: [API reference → Libraries and Files](/docs/api-reference/endpoints).

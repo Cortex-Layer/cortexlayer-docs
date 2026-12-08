@@ -1,0 +1,49 @@
+---
+title: Desktop app
+description: The CortexLayer app on Mac, Windows and Linux, with your libraries synced to a local folder.
+icon: Monitor
+---
+
+The desktop app is the same app as [app.cortexlayer.net](https://app.cortexlayer.net): notes,
+libraries, memories, the graph and hive minds. On top of that it keeps your libraries in a folder
+on your computer, `~/cortexlayer`, so any editor or tool can open the files, and they're still
+there offline.
+
+## Install
+
+Download it from [cortexlayer.net](https://www.cortexlayer.net/#download):
+
+| System | Download |
+|---|---|
+| macOS (Apple Silicon) | [`.dmg`](https://downloads.cortexlayer.net/latest/CortexLayer-mac-arm64.dmg) |
+| macOS (Intel) | [`.dmg`](https://downloads.cortexlayer.net/latest/CortexLayer-mac-x64.dmg) |
+| Windows (64-bit) | [`.exe`](https://downloads.cortexlayer.net/latest/CortexLayer-win-x64.exe) |
+| Windows (ARM) | [`.exe`](https://downloads.cortexlayer.net/latest/CortexLayer-win-arm64.exe) |
+| Linux | [AppImage](https://downloads.cortexlayer.net/latest/CortexLayer-linux-x86_64.AppImage) · [`.deb`](https://downloads.cortexlayer.net/latest/CortexLayer-linux-amd64.deb) |
+
+The app updates itself.
+
+## Sign in
+
+Choosing **Sign in** opens cortexlayer.net in your browser, where you approve this computer. The
+app then holds a credential for this computer only, stored encrypted with your system keychain
+where there is one. Each computer you've signed in to is listed on
+[API keys](https://app.cortexlayer.net/keys), where you can sign it out.
+
+Account changes (API keys, billing, creating hive minds and inviting people) open in your
+browser.
+
+## Sync
+
+Each library you can reach, yours and your hive minds', is a folder under `~/cortexlayer`. Change
+a file there in any editor and it syncs; changes from other computers, the web app or agents
+arrive within seconds. When two places change the same lines, the app keeps both: see
+[Libraries → Edits from several places](/docs/guides/libraries#edits-from-several-places).
+
+The tray icon (menu bar on Mac) shows sync status and lets you pause sync or open the folder.
+
+## Point an agent at the folder
+
+Because the files are on disk, a local agent such as Claude Code can read and edit
+`~/cortexlayer/<library>` directly, and the changes sync. Agents without a local copy use the
+`library_*` [MCP tools](/docs/mcp/tools#libraries) instead.

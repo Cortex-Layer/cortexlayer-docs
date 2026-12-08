@@ -1,0 +1,13 @@
+{
+  "title": "Libraries",
+  "description": "Folders of files synced across computers and readable by agents. Searchable by keywords and meaning, with full version history.",
+  "pages": [
+    "listLibraries",
+    "createLibrary",
+    "searchLibraries",
+    "listFiles",
+    "createFile",
+    "libraryActivity",
+    "libraryGraph"
+  ]
+}

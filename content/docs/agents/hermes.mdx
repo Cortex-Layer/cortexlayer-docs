@@ -23,7 +23,7 @@ hermes plugins enable cortexlayer
 `install` pulls in the plugin's Python dependency on its own — no separate `pip install` step.
 
 Then run `hermes memory setup`, select `cortexlayer`, and paste an API key created on the
-[**Setup**](https://www.cortexlayer.net/app/setup) or [**Keys**](https://www.cortexlayer.net/app/keys)
+[**Setup**](https://app.cortexlayer.net/setup) or [**Keys**](https://app.cortexlayer.net/keys)
 page of the Cortex web app. That's the only configuration — the key is written to
 `~/.hermes/.env` as `CORTEX_API_KEY` and is what identifies your account; there's nothing else to
 map or configure.
@@ -33,8 +33,8 @@ self-hosted server, and there's no local/offline mode.
 
 ### What Hermes gets
 
-The same five tools as the MCP route below (`memory_add`, `memory_retrieve`, `memory_update`,
-`memory_delete`, `memory_relink`), available for Hermes to call explicitly — plus two things the
+The five memory tools (`memory_add`, `memory_retrieve`, `memory_update`, `memory_delete`,
+`memory_relink`), available for Hermes to call explicitly — plus two things the
 MCP route can't do: automatic recall before every turn (no tool call needed) and automatic saving
 after every turn, including a checkpoint pass before Hermes compresses/truncates old context, so
 older turns aren't lost to compaction the way they would be otherwise.
@@ -72,6 +72,6 @@ today.
 1. Tell Hermes: *"Use Cortex to remember that I prefer dark mode."*
 2. In a new conversation, ask: *"What do I prefer for my editor theme?"* (with the native plugin,
    you don't even need to ask it to check memory first — it already will have.)
-3. Open [Memory](https://www.cortexlayer.net/app/memory) or
-   [Graph](https://www.cortexlayer.net/app/graph) in the web app to see what was stored and how
+3. Open [Memory](https://app.cortexlayer.net/memory) or
+   [Graph](https://app.cortexlayer.net/graph) in the web app to see what was stored and how
    memories link together.
