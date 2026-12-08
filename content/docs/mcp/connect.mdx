@@ -10,14 +10,13 @@ Cortex is an MCP server at:
 https://mcp.cortexlayer.net/mcp
 ```
 
-Claude and ChatGPT sign in to your Cortex account over OAuth: you paste the URL, approve the
+Claude and ChatGPT sign in to your Cortex account over OAuth: you add CortexLayer, approve the
 connection once, and you're done. Clients that read a JSON config file (Cursor, Claude Code,
 Hermes) send an API key instead.
 
 <Callout title="The quick way" type="info">
   Signed in to the app? Open [**Setup**](https://app.cortexlayer.net/setup): it has a copy button
-  for the URL, a button that opens the right settings page in Claude or ChatGPT, and the same steps
-  as below.
+  for the URL, buttons that open the right page in Claude or ChatGPT, and the same steps as below.
 </Callout>
 
 ## Claude (web, desktop, mobile)
@@ -42,23 +41,22 @@ Connectors added on claude.ai also work in the Claude desktop and mobile apps.
 
 ## ChatGPT
 
-ChatGPT adds custom MCP servers from **Plugins**, on the web. OpenAI offers this on **Business**,
-**Enterprise** and **Edu** workspaces; your workspace admin may need to allow it first (the
-**Create plugins with MCPs** permission).
+CortexLayer is in ChatGPT's plugin directory, so there's no URL to paste.
 
-1. Open [**chatgpt.com/plugins**](https://chatgpt.com/plugins), choose the **+** button, then
-   **Add custom MCP server**.
-2. Name it `CortexLayer` and add a short description, for example *Long-term memory, notes and
-   libraries*.
-3. Under **Connection**, paste the server URL above (including `/mcp`).
-4. For authentication choose **OAuth**. ChatGPT registers itself, so there's no client ID or
-   secret to fill in.
-5. Read the warning, choose **I understand and want to continue**, then **Create as a plugin**.
-6. ChatGPT opens a CortexLayer page asking you to approve the connection. Choose **Allow**.
-7. In a new chat, type `@` and pick **CortexLayer**.
+1. Open [**chatgpt.com/plugins**](https://chatgpt.com/plugins) (or **Plugins** in ChatGPT's
+   sidebar on web, desktop or mobile) and search for **CortexLayer**.
+2. Choose **Install plugin**, then **Connect**.
+3. A CortexLayer page opens and asks you to approve the connection. Check it shows your account,
+   then choose **Allow**.
+4. ChatGPT uses CortexLayer when it's relevant. To call it directly, type `@CortexLayer` in a chat.
 
 Cortex issues refresh tokens, so ChatGPT stays connected; you won't need to approve it again
-unless you revoke it.
+unless you revoke it. Manage or disconnect it under **Settings → Plugins**.
+
+<Callout title='Shows "Disabled by admin"?'>
+  On a Business, Enterprise or Edu workspace, an admin decides which plugins members can use.
+  Ask them to allow CortexLayer under **Workspace settings → Plugins**.
+</Callout>
 
 ## Cursor and other MCP clients (`mcp.json`)
 
@@ -108,5 +106,5 @@ use. See [Hive minds](/docs/guides/hive-minds).
 
 ## Disconnect
 
-Remove the connector in Claude or ChatGPT's settings. To cut off an API key, revoke it on
+Remove the connector in Claude's settings, or the plugin under **Settings → Plugins** in ChatGPT. To cut off an API key, revoke it on
 [API keys](https://app.cortexlayer.net/keys).
