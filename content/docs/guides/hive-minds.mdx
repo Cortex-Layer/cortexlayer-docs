@@ -1,0 +1,64 @@
+---
+title: Hive minds
+description: Shared memory, notes and libraries for a team, next to each person's private memory.
+icon: Users
+---
+
+A hive mind is a shared pool your team's agents write to and recall from. Each person keeps their
+private memory as well; nothing private is shared unless someone saves it to the hive mind.
+
+<Callout title="Beta" type="warn">
+  Hive minds are in beta. The shape of the API may still change.
+</Callout>
+
+## Create one and invite people
+
+In the app, open [**Hive minds**](https://app.cortexlayer.net/hivemind), create one, give it a
+description of what belongs in it, and invite people by email. They get an email with a link; once
+they accept they're a member. Roles:
+
+| Role | Can |
+|---|---|
+| `owner` | Everything, including billing and deleting the hive mind. |
+| `admin` | Rename it, invite and remove members. |
+| `member` | Read and write its memories, notes and libraries. |
+
+The first two members are free. Each member beyond that is a paid seat, billed to the owner.
+
+Creating hive minds, inviting and billing need the web sign-in: API keys and agents can't do them.
+
+## Use it from an agent
+
+Every tool that reads or writes takes an optional `project_id`: a hive mind's id or name.
+
+1. The agent calls `memory_list_projects` to see your hive minds and what each is for.
+2. You tell it which one this conversation is about (or none).
+3. It passes that `project_id` on `memory_add`, `memory_retrieve`, `notes_*` and `library_*` calls.
+
+Without `project_id`, everything stays private. With it:
+
+- `memory_add` saves to the hive mind only.
+- `memory_retrieve` searches your private memory **and** the hive mind together. Results from the
+  hive mind are marked as shared, with who wrote them.
+
+A one-line prompt that works well in Claude, ChatGPT or Claude Code:
+
+> Use the CortexLayer hive mind "Acme" for this conversation: recall from it before answering and
+> save decisions to it.
+
+## Use it from the API
+
+The same `project_id` works on REST:
+
+```bash
+curl https://api.cortexlayer.net/v1/search \
+  -H "Authorization: Bearer $CORTEX_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "What did we decide about pricing?", "project_id": "ORG_ID"}'
+```
+
+`GET /v1/pages`, `GET /v1/graph`, `GET /v1/notes` and `GET /v1/libraries` take it as a query
+parameter and then show only the hive mind's items, each with its `author`. See the
+[API reference](/docs/api-reference/endpoints).
+
+Not a member? Every call with that `project_id` answers `403`.

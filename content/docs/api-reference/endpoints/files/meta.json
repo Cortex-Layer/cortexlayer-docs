@@ -1,0 +1,12 @@
+{
+  "title": "Files",
+  "description": "One file in a library — read, edit, move, delete, history and restore.",
+  "pages": [
+    "getFile",
+    "moveFile",
+    "deleteFile",
+    "editFile",
+    "fileHistory",
+    "restoreFile"
+  ]
+}

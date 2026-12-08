@@ -4,9 +4,9 @@ info:
   version: "1.0"
   summary: The REST API behind the Cortex web app and the cortexlayer Python client.
   description: |
-    `/v1/*` — the REST surface `cortexlayer-frontend` and the `cortexlayer` Python client
-    (`CortexClient`) both call. Same process, same per-user scoping, as the MCP server's five
-    memory tools; this is the HTTP door into the same store.
+    `/v1/*` — the REST surface the CortexLayer app (web and desktop) and the `cortexlayer` Python
+    client (`CortexClient`) call. Same process, same per-user scoping, as the MCP server's tools;
+    this is the HTTP door into the same memories, notes and libraries.
 
     If you're using Python, reach for [`CortexClient`](/docs/sdk/hosted) instead of calling this
     directly — it wraps every endpoint here with retries, typed results and error classes. This
@@ -70,6 +70,18 @@ tags:
     description: Full-graph and single-page-neighborhood views for visualization.
   - name: Usage
     description: The caller's own API usage, aggregated.
+  - name: Hive minds
+    description: >-
+      Shared memory pools for a team. Pass a hive mind's `org_id` as `project_id` on search, pages,
+      graph, notes and libraries. Creating, inviting and billing are done in the web app.
+  - name: Notes
+    description: Markdown notes, private or in a hive mind, edited live by people and agents.
+  - name: Libraries
+    description: >-
+      Folders of files synced across computers and readable by agents. Searchable by keywords and
+      meaning, with full version history.
+  - name: Files
+    description: One file in a library — read, edit, move, delete, history and restore.
 
 paths:
   /health:
@@ -460,6 +472,12 @@ paths:
                   type: boolean
                   default: true
                   description: "`false` returns a flat top-k with no `via: link` rows."
+                project_id:
+                  type: string
+                  description: >-
+                    A hive mind's `org_id`. Searches your private memory **and** that hive mind's
+                    pool together; hits from the hive mind have `source: "shared"`. Not a member:
+                    `403`.
                 user_id:
                   type: string
                   description: >-
@@ -522,6 +540,7 @@ paths:
           in: query
           schema: { type: string }
           description: Case-insensitive substring filter over page text.
+        - $ref: "#/components/parameters/ProjectBrowse"
         - name: limit
           in: query
           schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
@@ -573,6 +592,11 @@ paths:
                   description: >-
                     Optional, e.g. `"8 May, 2023"`. Prefixed to undated lines and stored as
                     `created_at`.
+                project_id:
+                  type: string
+                  description: >-
+                    A hive mind's `org_id`: the memory goes into that shared pool instead of your
+                    private one. Not a member: `403`.
               examples:
                 default:
                   value: { text: "Alice moved to Lisbon in March.", timestamp: "8 May, 2023" }
@@ -744,6 +768,7 @@ paths:
       description: Capped nodes + directed edges, for the graph overview.
       parameters:
         - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/ProjectBrowse"
         - name: limit
           in: query
           schema: { type: integer, minimum: 1, maximum: 5000, default: 500 }
@@ -848,6 +873,631 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /v1/orgs:
+    get:
+      operationId: listHiveMinds
+      tags: [Hive minds]
+      summary: List your hive minds
+      description: >-
+        Every hive mind you belong to, with your role. The `org_id` is what you pass as
+        `project_id` elsewhere. Works with a web session or a signed-in desktop computer; agents
+        use the `memory_list_projects` MCP tool instead. Creating hive minds, inviting people and
+        billing happen in the web app.
+      responses:
+        "200":
+          description: Your hive minds.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [orgs]
+                properties:
+                  orgs:
+                    type: array
+                    items: { $ref: "#/components/schemas/HiveMind" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SessionRequired"
+
+  /v1/notes:
+    get:
+      operationId: listNotes
+      tags: [Notes]
+      summary: List notes
+      description: Your private notes, or one hive mind's, optionally filtered by text.
+      parameters:
+        - name: project_id
+          in: query
+          schema: { type: string }
+          description: A hive mind's `org_id`. Leave out for your private notes.
+        - name: q
+          in: query
+          schema: { type: string }
+          description: Case-insensitive match on title or content.
+      responses:
+        "200":
+          description: Notes, sorted by title.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notes]
+                properties:
+                  notes:
+                    type: array
+                    items: { $ref: "#/components/schemas/NoteSummary" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createNote
+      tags: [Notes]
+      summary: Create a note
+      description: Starts the note with `# <title>`. Private, or in a hive mind with `project_id`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 200, description: "Blank becomes `Untitled`." }
+                project_id: { type: string }
+              examples:
+                default:
+                  value: { title: "Launch checklist" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NoteSummary" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /v1/notes/{note_id}:
+    get:
+      operationId: getNote
+      tags: [Notes]
+      summary: Read a note
+      parameters:
+        - $ref: "#/components/parameters/NoteId"
+      responses:
+        "200":
+          description: The note's full markdown, including edits still in progress.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteNote
+      tags: [Notes]
+      summary: Delete a note
+      parameters:
+        - $ref: "#/components/parameters/NoteId"
+      responses:
+        "200":
+          description: Deleted.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/notes/{note_id}/append:
+    post:
+      operationId: appendNote
+      tags: [Notes]
+      summary: Append to a note
+      description: Adds markdown to the end. People with the note open see it arrive live.
+      parameters:
+        - $ref: "#/components/parameters/NoteId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string }
+      responses:
+        "200":
+          description: Appended.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/notes/{note_id}/section:
+    post:
+      operationId: editNoteSection
+      tags: [Notes]
+      summary: Replace a section of a note
+      description: >-
+        Replaces the body under one heading (up to the next heading of the same or higher level),
+        leaving the rest of the note alone.
+      parameters:
+        - $ref: "#/components/parameters/NoteId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [heading, body]
+              properties:
+                heading: { type: string, description: "The heading text, e.g. `Next steps`." }
+                body: { type: string }
+      responses:
+        "200":
+          description: Replaced.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/libraries:
+    get:
+      operationId: listLibraries
+      tags: [Libraries]
+      summary: List libraries
+      description: >-
+        Libraries you can reach. With `project_id`, only that hive mind's. Each person and each
+        hive mind also has a Notes library (`notes: true`) holding every note as `<title>.md`.
+      parameters:
+        - name: project_id
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Libraries.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [libraries]
+                properties:
+                  libraries:
+                    type: array
+                    items: { $ref: "#/components/schemas/Library" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createLibrary
+      tags: [Libraries]
+      summary: Create a library
+      description: Names are free-form and need not be unique; libraries are addressed by `id`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                project_id: { type: string, description: "Share it with this hive mind." }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Library" }
+        "400":
+          description: Invalid name.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /v1/libraries/search:
+    get:
+      operationId: searchLibraries
+      tags: [Libraries]
+      summary: Search files
+      description: >-
+        Searches file contents by keywords and by meaning. Text files are cut at headings into
+        chunks; each hit points at a file and a line range. Without `library`, searches every
+        library you can reach.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: library
+          in: query
+          schema: { type: string }
+          description: Limit to one library id.
+        - name: path_prefix
+          in: query
+          schema: { type: string }
+          description: Limit to a folder, e.g. `projects/`.
+        - name: project_id
+          in: query
+          schema: { type: string }
+          description: >-
+            Limit to one scope: `""` for your personal libraries, or a hive mind's `org_id`.
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        "200":
+          description: Hits, best first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items: { $ref: "#/components/schemas/LibraryHit" }
+        "400":
+          description: Bad `limit`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/libraries/{library_id}/files:
+    get:
+      operationId: listFiles
+      tags: [Libraries]
+      summary: List files
+      description: >-
+        The library's live files, with who wrote each current version, and a `cursor` for the
+        change feed (`GET /v1/libraries/{library_id}/changes?since=<cursor>`).
+      parameters:
+        - $ref: "#/components/parameters/LibraryId"
+      responses:
+        "200":
+          description: Files.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [files, cursor]
+                properties:
+                  files:
+                    type: array
+                    items: { $ref: "#/components/schemas/File" }
+                  cursor: { type: integer }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      operationId: createFile
+      tags: [Libraries]
+      summary: Create a file
+      description: >-
+        `201` when created. If the path already holds a file, the content is merged into it as an
+        edit with an empty base and the answer is `200` (see [Edit a file](#operation/editFile)
+        for the merge rules). Paths are unique ignoring case and must be valid on Windows.
+      parameters:
+        - $ref: "#/components/parameters/LibraryId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path, kind]
+              properties:
+                path: { type: string, example: "projects/launch.md" }
+                kind:
+                  type: string
+                  enum: [text, blob]
+                  description: >-
+                    `text` for UTF-8 files with a known text extension; `blob` for anything else,
+                    uploaded first with `PUT /v1/libraries/{library_id}/blobs/{sha256}`.
+                content: { type: string, description: "For `text`." }
+                sha256: { type: string, description: "For `blob`." }
+                client: { type: string, description: "Optional device name, used in conflict copies." }
+      responses:
+        "200":
+          description: The path already held a file; merged into it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/File" }
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/File" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: A file and a folder would share a path.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+
+  /v1/libraries/{library_id}/activity:
+    get:
+      operationId: libraryActivity
+      tags: [Libraries]
+      summary: Activity feed
+      description: >-
+        Newest first: what changed, and who did it — a person in the app, a desktop computer, or an
+        agent through an API key or MCP (`agent: true`, named in `writer`).
+      parameters:
+        - $ref: "#/components/parameters/LibraryId"
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Activity.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [activity]
+                properties:
+                  activity:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        seq: { type: integer }
+                        op: { type: string, example: edit }
+                        path: { type: string }
+                        version: { type: integer }
+                        at: { type: string, format: date-time }
+                        by: { type: string }
+                        author_email: { type: [string, "null"] }
+                        key_id: { type: [string, "null"] }
+                        via: { type: [string, "null"], enum: [app, desktop, mcp, api, null] }
+                        client: { type: [string, "null"] }
+                        agent: { type: boolean }
+                        writer: { type: [string, "null"] }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/libraries/{library_id}/graph:
+    get:
+      operationId: libraryGraph
+      tags: [Libraries]
+      summary: Library graph
+      description: >-
+        The library's files and the links between them. Edge `type` is `link`, `embed`, a typed
+        relation such as `supersedes`, or `related` (close in meaning, with a `score`).
+      parameters:
+        - $ref: "#/components/parameters/LibraryId"
+        - name: limit
+          in: query
+          schema: { type: integer, default: 500 }
+      responses:
+        "200":
+          description: Nodes are files (`id` is `file:<file_id>`).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodes: { type: array, items: { type: object } }
+                  edges: { type: array, items: { type: object } }
+                  truncated: { type: boolean }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/files/{file_id}:
+    get:
+      operationId: getFile
+      tags: [Files]
+      summary: Read a file
+      parameters:
+        - $ref: "#/components/parameters/FileId"
+        - name: version
+          in: query
+          schema: { type: integer }
+          description: An earlier version. Leave out for the current one.
+      responses:
+        "200":
+          description: The file. `content` is null for blobs.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/File" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: editFile
+      tags: [Files]
+      summary: Edit a file
+      description: >-
+        Send the `base_version` you read. If someone changed the file since, changes to different
+        lines of a text file are merged (`merged: true` — read it again). Changes to the same lines,
+        to blobs, or to very large files keep the current file and save yours as
+        `Name (conflict, <client>, <date>).ext`, returned in `conflict`.
+      parameters:
+        - $ref: "#/components/parameters/FileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [base_version]
+              properties:
+                base_version: { type: integer }
+                content: { type: string }
+                sha256: { type: string, description: "For blobs." }
+                client: { type: string }
+      responses:
+        "200":
+          description: Saved, merged, or saved as a conflict copy.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/File" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The file was deleted.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    patch:
+      operationId: moveFile
+      tags: [Files]
+      summary: Move or rename a file
+      parameters:
+        - $ref: "#/components/parameters/FileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path, base_version]
+              properties:
+                path: { type: string }
+                base_version: { type: integer }
+      responses:
+        "200":
+          description: Moved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/File" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: "`base_version` is not current, or the path is taken."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      operationId: deleteFile
+      tags: [Files]
+      summary: Delete a file
+      description: Every version is kept; [restore](#operation/restoreFile) brings it back.
+      parameters:
+        - $ref: "#/components/parameters/FileId"
+        - name: base_version
+          in: query
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/File" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: "`base_version` is not current."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /v1/files/{file_id}/history:
+    get:
+      operationId: fileHistory
+      tags: [Files]
+      summary: File history
+      description: Every version, newest first, with who wrote it and whether it was an agent.
+      parameters:
+        - $ref: "#/components/parameters/FileId"
+        - name: limit
+          in: query
+          schema: { type: integer, default: 100 }
+      responses:
+        "200":
+          description: Versions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  file: { $ref: "#/components/schemas/File" }
+                  versions:
+                    type: array
+                    items: { $ref: "#/components/schemas/File" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/files/{file_id}/restore:
+    post:
+      operationId: restoreFile
+      tags: [Files]
+      summary: Restore an earlier version
+      description: >-
+        Makes an earlier version current again, as a new version (`restored_from`), so nothing in
+        between is lost. Also brings back a deleted file.
+      parameters:
+        - $ref: "#/components/parameters/FileId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, base_version]
+              properties:
+                version: { type: integer, description: The version to bring back. }
+                base_version: { type: integer, description: The file's current version. }
+      responses:
+        "200":
+          description: Restored.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/File" }
+        "400":
+          description: "`version` is a deletion."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: "`base_version` is not current."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -858,6 +1508,28 @@ components:
         Auth section above.
 
   parameters:
+    ProjectBrowse:
+      name: project_id
+      in: query
+      schema: { type: string }
+      description: >-
+        A hive mind's `org_id`: show that hive mind's shared pool instead of your private one.
+        Pages then carry `author` and `author_email`. Not a member: `403`.
+    LibraryId:
+      name: library_id
+      in: path
+      required: true
+      schema: { type: string }
+    FileId:
+      name: file_id
+      in: path
+      required: true
+      schema: { type: string }
+    NoteId:
+      name: note_id
+      in: path
+      required: true
+      schema: { type: string }
     PageId:
       name: page_id
       in: path
@@ -885,6 +1557,11 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
     SessionRequired:
       description: "`session_required` — a static key or OAuth token was sent; this endpoint needs a web session."
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Unknown id, or one you can't reach (always looks the same).
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -1125,3 +1802,82 @@ components:
         buckets:
           type: array
           items: { $ref: "#/components/schemas/UsageBucket" }
+
+    Ok:
+      type: object
+      properties:
+        ok: { type: boolean, const: true }
+
+    HiveMind:
+      type: object
+      properties:
+        org_id: { type: string }
+        name: { type: string }
+        description: { type: [string, "null"] }
+        role: { type: string, enum: [owner, admin, member] }
+
+    NoteSummary:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        project_id: { type: [string, "null"] }
+        updated: { type: string, format: date-time }
+        index_status: { type: string, description: "Whether the note's text has reached memory yet." }
+
+    Note:
+      type: object
+      required: [id, title, content]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        project_id: { type: [string, "null"] }
+        content: { type: string, description: Markdown. }
+
+    Library:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        project_id: { type: [string, "null"], description: "Set when shared with a hive mind." }
+        notes: { type: boolean, description: "The Notes library: every note as `<title>.md`." }
+
+    File:
+      type: object
+      properties:
+        id: { type: string }
+        library: { type: string }
+        path: { type: string }
+        kind: { type: string, enum: [text, blob] }
+        version: { type: integer }
+        sha256: { type: string }
+        size: { type: integer }
+        deleted: { type: boolean }
+        updated: { type: string, format: date-time }
+        updated_by: { type: string }
+        author_email: { type: [string, "null"] }
+        via:
+          type: [string, "null"]
+          enum: [app, desktop, mcp, api, null]
+          description: How the version was written.
+        agent: { type: boolean, description: "True when an agent (API key or MCP) wrote it." }
+        writer: { type: [string, "null"], description: "The key, computer or app that wrote it." }
+        content: { type: [string, "null"], description: "Present when reading one file; null for blobs." }
+        merged: { type: boolean, description: "An edit was merged with someone else's." }
+        conflict: { type: [string, "null"], description: "Path of the conflict copy, if one was made." }
+
+    LibraryHit:
+      type: object
+      properties:
+        library: { type: string }
+        file_id: { type: string }
+        path: { type: string }
+        heading: { type: [string, "null"] }
+        start_line: { type: integer }
+        end_line: { type: integer }
+        version: { type: integer }
+        snippet: { type: string }
+        score: { type: number }
+        summary: { type: [string, "null"] }

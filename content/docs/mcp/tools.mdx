@@ -1,0 +1,80 @@
+---
+title: MCP tools
+description: Every tool a connected agent gets, what it takes and what it returns.
+icon: Wrench
+---
+
+Every tool acts as the signed-in user (OAuth) or the key's user. Leave `user_id` unset wherever it
+appears: identity comes from the login. Tools are only ever added, never renamed.
+
+## Memory
+
+What your agent learns about you, stored as linked pages and recalled by meaning.
+
+| Tool | Arguments | Does |
+|---|---|---|
+| `memory_add` | `text`, `timestamp?`, `project_id?` | Save a fact, preference or decision. With `project_id`, saves it to that hive mind instead of your private memory. |
+| `memory_retrieve` | `query`, `k?` (default 50), `compress?`, `project_id?` | Recall what memory knows. `compress: true` returns a short `answer` with `source_page_ids`; otherwise the full passages. With `project_id`, searches your private memory and that hive mind together. |
+| `memory_update` | `page_id`, `text` | Replace a memory's text. |
+| `memory_delete` | `page_id` | Delete a memory. |
+| `memory_relink` | `project_id?` | Re-run the linking pass. Call it after adding several memories in a row. |
+| `memory_list_projects` | — | The hive minds you belong to, each with a `description` of what belongs in it. |
+| `search` | `query` | Matching pages as `{id, title, url}`. |
+| `fetch` | `id` | One page in full: `{id, title, text, url, metadata}`. |
+
+`search` and `fetch` follow the shape ChatGPT expects for deep research; other agents usually use
+`memory_retrieve`.
+
+## Notes
+
+Markdown notes that people edit in the app and agents edit through these tools, live. Notes are
+also indexed into memory, so `memory_retrieve` finds what they say.
+
+| Tool | Arguments | Does |
+|---|---|---|
+| `notes_search` | `query?`, `project_id?` | List your notes (or a hive mind's), optionally only those containing `query`. |
+| `notes_read` | `note_id` | The note's full markdown and its `version`. |
+| `notes_create` | `title`, `project_id?` | A new note, private or in a hive mind. |
+| `notes_append` | `note_id`, `text`, `base_version?` | Add markdown to the end. People with the note open see it arrive. |
+| `notes_edit_section` | `note_id`, `heading`, `body`, `base_version?` | Replace what is under one heading. |
+
+## Libraries
+
+Folders of files, synced to your computers by the desktop app. These tools are for agents that
+have no local copy of the folder. See [Libraries](/docs/guides/libraries).
+
+| Tool | Arguments | Does |
+|---|---|---|
+| `library_list` | `library?`, `path_prefix?` | With no arguments, your libraries. With `library`, its files, optionally under a folder. |
+| `library_search` | `query`, `library?`, `path_prefix?`, `limit?` | Search file contents by keywords and meaning. Hits point at a file and line range. |
+| `library_read` | `library`, `path`, `lines?` (e.g. `"40-80"`), `version?` | Read a file, or part of one, or an earlier version. Returns its `version`. |
+| `library_write` | `library`, `path`, `content`, `base_version?` | Create a file, or replace one. Replacing needs the `base_version` you read. |
+| `library_edit_section` | `library`, `path`, `heading`, `body`, `base_version?` | Replace what is under one heading of a markdown file. |
+| `library_history` | `library`, `path`, `limit?` | Versions, newest first: when, by whom, and whether an agent wrote it. |
+| `library_restore` | `library`, `path`, `version`, `base_version` | Make an earlier version current again, as a new version. |
+| `library_backlinks` | `library`, `path` | Files linking here, links made here, and files related by meaning. |
+| `library_orphans` | `library` | Markdown files with no links, and links that name no file. |
+
+## Safe edits: `base_version`
+
+Reading a note or file returns its `version`. Pass it back as `base_version` when you write, and
+the write is refused if someone changed it in between, instead of overwriting their change.
+`library_write` on an existing file **requires** it, so an agent can't overwrite a file it never
+read.
+
+## Errors
+
+A failed tool call reads `CODE: message (HTTP status)`:
+
+| Code | Means |
+|---|---|
+| `REVISION_CONFLICT` | It changed since you read it. Read it again and retry. |
+| `NOT_FOUND` | No such item, or not one you can reach. |
+| `FORBIDDEN` | Not allowed, for example outside an API key's [grants](/docs/guides/libraries#limit-an-api-key), or not a member of the hive mind. |
+| `CONFLICT` | The path is taken, or the item was deleted. |
+| `TOO_LARGE` | Over the size limit. |
+| `RATE_LIMITED` | Too many calls. Wait and retry. |
+| `INVALID` | A bad argument. |
+
+Memory tools also count against your plan's monthly limits; when you hit one the tool call fails
+with a message saying so.

@@ -1,0 +1,43 @@
+---
+title: Notes
+description: Markdown notes you write in the app and your agents edit, live, side by side.
+icon: NotebookPen
+---
+
+Notes are markdown documents in the CortexLayer app ([web](https://app.cortexlayer.net) and
+[desktop](/docs/guides/desktop-app)). You and your agents edit the same note at the same time:
+when an agent appends to a note you have open, you see the text arrive.
+
+- **Private or shared.** A note belongs to you, or to a hive mind, where every member can open and
+  edit it.
+- **Found by memory.** A note's text is indexed into memory a little after you stop typing, so
+  `memory_retrieve` finds what your notes say.
+- **Also a file.** Every note is kept as `<title>.md` in a **Notes** library (one for you, one per
+  hive mind), so it syncs to your computers like any other file and has full version history.
+  Renaming the note's first `# heading` renames the file; editing the file edits the note.
+
+## From an agent
+
+Ask in plain words, for example:
+
+> Add today's decisions to my "Launch checklist" note in CortexLayer.
+
+The agent finds the note with `notes_search`, reads it with `notes_read`, then uses
+`notes_append` or `notes_edit_section`. It can pass the note's `version` back as `base_version` so
+the edit is refused if someone changed the note meanwhile. See [MCP tools](/docs/mcp/tools#notes).
+
+## From the API
+
+```bash
+# Create
+curl -X POST https://api.cortexlayer.net/v1/notes \
+  -H "Authorization: Bearer $CORTEX_API_KEY" -H "Content-Type: application/json" \
+  -d '{"title": "Launch checklist"}'
+
+# Append
+curl -X POST https://api.cortexlayer.net/v1/notes/NOTE_ID/append \
+  -H "Authorization: Bearer $CORTEX_API_KEY" -H "Content-Type: application/json" \
+  -d '{"text": "\n- Ship the docs update\n"}'
+```
+
+All note endpoints: [API reference → Notes](/docs/api-reference/endpoints).

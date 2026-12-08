@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: What Cortex is, the two ways to use it, and your first memory.
+description: What Cortex is, connecting Claude or ChatGPT, and your first memory.
 icon: Rocket
 ---
 
@@ -8,6 +8,29 @@ Cortex is a memory layer for AI agents. It stores memories as linked pages and r
 vector search **plus link-expansion**, so multi-hop facts come back without over-fetching a large
 top-k — ask "who directed Inception?" and get back not just that page, but the linked page about
 where the director was born, because the two pages share an entity.
+
+Around that memory, CortexLayer gives you and your agents a shared workspace:
+
+- **[Notes](/docs/guides/notes)** you and your agents edit live, side by side.
+- **[Libraries](/docs/guides/libraries)**: folders of files synced to your computers, searchable by
+  agents, with every version kept.
+- **[Hive minds](/docs/guides/hive-minds)**: shared memory, notes and libraries for a team.
+- **The [app](https://app.cortexlayer.net)** on the web and on [desktop](/docs/guides/desktop-app).
+
+## Connect Claude or ChatGPT in a minute
+
+Paste `https://mcp.cortexlayer.net/mcp` as a custom connector and approve it. No key, no code.
+
+<Cards>
+  <Card title="Claude" href="/docs/mcp/connect#claude-web-desktop-mobile">
+    Settings → Connectors → Add custom connector.
+  </Card>
+  <Card title="ChatGPT" href="/docs/mcp/connect#chatgpt">
+    Plugins → + → Add custom MCP server.
+  </Card>
+</Cards>
+
+## Build with it
 
 There are two ways to run it, with the same method names and result shapes:
 
@@ -40,7 +63,7 @@ results = client.search("Where does Alice live?", limit=5)
 print(results)
 ```
 
-Create a key in the [Cortex web app](https://www.cortexlayer.net/app/keys) (**Keys**). Full
+Create a key in the [Cortex web app](https://app.cortexlayer.net/keys) (**Keys**). Full
 reference: [Hosted / `CortexClient`](/docs/sdk/hosted).
 
 ## Quickstart: embedded
@@ -68,19 +91,20 @@ for r in m.search("Who directed Inception?", user_id="alice", limit=1):
 No server, no API key, nothing to sign up for — it runs fully on your machine. Full reference:
 [Embedded / `Memory`](/docs/sdk/embedded).
 
-## Connect an agent
-
-Already have a Cortex account and want an agent to use it, rather than writing Python yourself?
+## Connect other agents
 
 <Cards>
-  <Card title="Hermes" href="/docs/agents/hermes">
-    Real, working config for the Hermes agent.
-  </Card>
   <Card title="Claude Code" href="/docs/agents/claude-code">
     `claude mcp add ...` — one command.
   </Card>
-  <Card title="Claude Desktop, Cursor, any MCP client" href="/docs/mcp/connect">
-    Paste the server URL and approve over OAuth. No key to create or rotate.
+  <Card title="Hermes" href="/docs/agents/hermes">
+    Native memory-provider plugin, or MCP.
+  </Card>
+  <Card title="Cursor and any MCP client" href="/docs/mcp/connect#cursor-and-other-mcp-clients-mcpjson">
+    An `mcp.json` entry with an API key.
+  </Card>
+  <Card title="MCP tools" href="/docs/mcp/tools">
+    Every tool your agent gets.
   </Card>
 </Cards>
 
