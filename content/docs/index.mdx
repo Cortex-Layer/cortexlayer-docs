@@ -1,36 +1,100 @@
 ---
 title: Getting started
-description: What Cortex is, connecting Claude or ChatGPT, and your first memory.
+description: Create an account, connect Claude or ChatGPT, and give your AI a memory in a few minutes.
 icon: Rocket
 ---
 
-Cortex is a memory layer for AI agents. It stores memories as linked pages and retrieves with
-vector search **plus link-expansion**, so multi-hop facts come back without over-fetching a large
-top-k — ask "who directed Inception?" and get back not just that page, but the linked page about
-where the director was born, because the two pages share an entity.
+CortexLayer gives your AI a long-term memory. Connect it to Claude or ChatGPT once, and they
+remember what you tell them: your preferences, decisions, projects. Next conversation, and in any
+other AI you connect, that memory is still there.
 
-Around that memory, CortexLayer gives you and your agents a shared workspace:
+Around that memory you also get:
 
-- **[Notes](/docs/guides/notes)** you and your agents edit live, side by side.
-- **[Libraries](/docs/guides/libraries)**: folders of files synced to your computers, searchable by
-  agents, with every version kept.
+- **[Notes](/docs/guides/notes)** you and your AI edit live, side by side.
+- **[Libraries](/docs/guides/libraries)**: folders of files synced to your computers, which your
+  AI can search, read and write, with every version kept.
 - **[Hive minds](/docs/guides/hive-minds)**: shared memory, notes and libraries for a team.
-- **The [app](https://app.cortexlayer.net)** on the web and on [desktop](/docs/guides/desktop-app).
 
-## Connect Claude or ChatGPT in a minute
+## 1. Create an account
 
-Add CortexLayer and approve it. No key, no code.
+Sign up at [**cortexlayer.net**](https://www.cortexlayer.net/app/sign-in) with your email and
+verify it. The Free plan includes 1,000 saves and 500 recalls a month; see
+[pricing](https://www.cortexlayer.net/pricing) for more.
+
+Then open the app at [**app.cortexlayer.net**](https://app.cortexlayer.net), or
+[download it for your desktop](/docs/guides/desktop-app).
+
+## 2. Connect your AI
+
+No key, no code: add CortexLayer and approve it with your account. The
+[**Setup**](https://app.cortexlayer.net/setup) page in the app has buttons that open the right
+place.
 
 <Cards>
   <Card title="Claude" href="/docs/mcp/connect#claude-web-desktop-mobile">
-    Settings → Connectors → paste `https://mcp.cortexlayer.net/mcp`.
+    Settings → Connectors → Add custom connector → paste `https://mcp.cortexlayer.net/mcp`.
   </Card>
   <Card title="ChatGPT" href="/docs/mcp/connect#chatgpt">
-    Install CortexLayer from the plugin directory.
+    Plugins → search **CortexLayer** → Install plugin → Connect.
   </Card>
 </Cards>
 
-## Build with it
+Using Claude Code, Cursor, Hermes or another agent? See [other agents](#connect-other-agents).
+
+## 3. Try it
+
+1. Tell your AI: *"Remember that I prefer dark mode and short answers."*
+2. Start a new conversation and ask: *"How do I like my answers?"*
+3. Open [**Memories**](https://app.cortexlayer.net/memory) or
+   [**Graph**](https://app.cortexlayer.net/graph) in the app to see what was saved and how
+   memories link together.
+
+A few more things to ask:
+
+- *"Save today's decisions to my CortexLayer note 'Launch plan'."*
+- *"Search my CortexLayer libraries for what we wrote about pricing."*
+- *"Which CortexLayer hive minds am I in? Use 'Acme' for this conversation."*
+
+## 4. Go further
+
+<Cards>
+  <Card title="Desktop app" href="/docs/guides/desktop-app">
+    Your libraries as a folder on your computer, synced everywhere.
+  </Card>
+  <Card title="Hive minds" href="/docs/guides/hive-minds">
+    Invite your team to share memory, notes and libraries.
+  </Card>
+  <Card title="Notes" href="/docs/guides/notes">
+    Write together with your AI, live.
+  </Card>
+  <Card title="MCP tools" href="/docs/mcp/tools">
+    Everything your AI can do with CortexLayer.
+  </Card>
+</Cards>
+
+## Connect other agents
+
+<Cards>
+  <Card title="Claude Code" href="/docs/agents/claude-code">
+    `claude mcp add ...` — one command.
+  </Card>
+  <Card title="Hermes" href="/docs/agents/hermes">
+    Native memory-provider plugin, or MCP.
+  </Card>
+  <Card title="Cursor and any MCP client" href="/docs/mcp/connect#cursor-and-other-mcp-clients-mcpjson">
+    An `mcp.json` entry with an API key.
+  </Card>
+  <Card title="MCP tools" href="/docs/mcp/tools">
+    Every tool your agent gets.
+  </Card>
+</Cards>
+
+## For developers
+
+Cortex stores memories as linked pages and retrieves with vector search **plus link-expansion**,
+so multi-hop facts come back without over-fetching a large top-k: ask "who directed Inception?"
+and get back not just that page, but the linked page about where the director was born, because
+the two pages share an entity.
 
 There are two ways to run it, with the same method names and result shapes:
 
@@ -45,7 +109,7 @@ There are two ways to run it, with the same method names and result shapes:
   </Card>
 </Cards>
 
-## Quickstart: hosted
+### Quickstart: hosted
 
 ```bash
 pip install cortexlayer
@@ -63,10 +127,10 @@ results = client.search("Where does Alice live?", limit=5)
 print(results)
 ```
 
-Create a key in the [Cortex web app](https://app.cortexlayer.net/keys) (**Keys**). Full
+Create a key on the app's [**API keys**](https://app.cortexlayer.net/keys) page. Full
 reference: [Hosted / `CortexClient`](/docs/sdk/hosted).
 
-## Quickstart: embedded
+### Quickstart: embedded
 
 ```bash
 pip install "cortexlayer[local]"
@@ -91,24 +155,7 @@ for r in m.search("Who directed Inception?", user_id="alice", limit=1):
 No server, no API key, nothing to sign up for — it runs fully on your machine. Full reference:
 [Embedded / `Memory`](/docs/sdk/embedded).
 
-## Connect other agents
+### API reference
 
-<Cards>
-  <Card title="Claude Code" href="/docs/agents/claude-code">
-    `claude mcp add ...` — one command.
-  </Card>
-  <Card title="Hermes" href="/docs/agents/hermes">
-    Native memory-provider plugin, or MCP.
-  </Card>
-  <Card title="Cursor and any MCP client" href="/docs/mcp/connect#cursor-and-other-mcp-clients-mcpjson">
-    An `mcp.json` entry with an API key.
-  </Card>
-  <Card title="MCP tools" href="/docs/mcp/tools">
-    Every tool your agent gets.
-  </Card>
-</Cards>
-
-## API reference
-
-Building against the REST API directly (what the web app and the Python client both use)? See the
+Building against the REST API directly (what the app and the Python client both use)? See the
 [API reference](/docs/api-reference).
