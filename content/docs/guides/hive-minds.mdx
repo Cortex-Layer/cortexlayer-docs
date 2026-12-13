@@ -1,6 +1,6 @@
 ---
 title: Hive minds
-description: Shared memory, notes and libraries for a team, next to each person's private memory.
+description: Shared memory and libraries for a team, next to each person's private memory.
 icon: Users
 ---
 
@@ -21,7 +21,7 @@ they accept they're a member. Roles:
 |---|---|
 | `owner` | Everything, including billing and deleting the hive mind. |
 | `admin` | Rename it, invite and remove members. |
-| `member` | Read and write its memories, notes and libraries. |
+| `member` | Read and write its memories and libraries. |
 
 The first two members are free. Each member beyond that is a paid seat, billed to the owner.
 
@@ -33,7 +33,7 @@ Every tool that reads or writes takes an optional `project_id`: a hive mind's id
 
 1. The agent calls `memory_list_projects` to see your hive minds and what each is for.
 2. You tell it which one this conversation is about (or none).
-3. It passes that `project_id` on `memory_add`, `memory_retrieve`, `notes_*` and `library_*` calls.
+3. It passes that `project_id` on `memory_add`, `memory_retrieve` and `library_*` calls.
 
 Without `project_id`, everything stays private. With it:
 
@@ -57,7 +57,7 @@ curl https://api.cortexlayer.net/v1/search \
   -d '{"query": "What did we decide about pricing?", "project_id": "ORG_ID"}'
 ```
 
-`GET /v1/pages`, `GET /v1/graph`, `GET /v1/notes` and `GET /v1/libraries` take it as a query
+`GET /v1/pages`, `GET /v1/graph` and `GET /v1/libraries` take it as a query
 parameter and then show only the hive mind's items, each with its `author`. See the
 [API reference](/docs/api-reference/endpoints).
 

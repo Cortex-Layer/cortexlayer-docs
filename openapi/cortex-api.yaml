@@ -6,7 +6,7 @@ info:
   description: |
     `/v1/*` — the REST surface the CortexLayer app (web and desktop) and the `cortexlayer` Python
     client (`CortexClient`) call. Same process, same per-user scoping, as the MCP server's tools;
-    this is the HTTP door into the same memories, notes and libraries.
+    this is the HTTP door into the same memories and libraries.
 
     If you're using Python, reach for [`CortexClient`](/docs/sdk/hosted) instead of calling this
     directly — it wraps every endpoint here with retries, typed results and error classes. This
@@ -73,9 +73,7 @@ tags:
   - name: Hive minds
     description: >-
       Shared memory pools for a team. Pass a hive mind's `org_id` as `project_id` on search, pages,
-      graph, notes and libraries. Creating, inviting and billing are done in the web app.
-  - name: Notes
-    description: Markdown notes, private or in a hive mind, edited live by people and agents.
+      graph and libraries. Creating, inviting and billing are done in the web app.
   - name: Libraries
     description: >-
       Folders of files synced across computers and readable by agents. Searchable by keywords and
@@ -900,166 +898,14 @@ paths:
         "403":
           $ref: "#/components/responses/SessionRequired"
 
-  /v1/notes:
-    get:
-      operationId: listNotes
-      tags: [Notes]
-      summary: List notes
-      description: Your private notes, or one hive mind's, optionally filtered by text.
-      parameters:
-        - name: project_id
-          in: query
-          schema: { type: string }
-          description: A hive mind's `org_id`. Leave out for your private notes.
-        - name: q
-          in: query
-          schema: { type: string }
-          description: Case-insensitive match on title or content.
-      responses:
-        "200":
-          description: Notes, sorted by title.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [notes]
-                properties:
-                  notes:
-                    type: array
-                    items: { $ref: "#/components/schemas/NoteSummary" }
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-    post:
-      operationId: createNote
-      tags: [Notes]
-      summary: Create a note
-      description: Starts the note with `# <title>`. Private, or in a hive mind with `project_id`.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                title: { type: string, maxLength: 200, description: "Blank becomes `Untitled`." }
-                project_id: { type: string }
-              examples:
-                default:
-                  value: { title: "Launch checklist" }
-      responses:
-        "201":
-          description: Created.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/NoteSummary" }
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "403":
-          $ref: "#/components/responses/Forbidden"
-
-  /v1/notes/{note_id}:
-    get:
-      operationId: getNote
-      tags: [Notes]
-      summary: Read a note
-      parameters:
-        - $ref: "#/components/parameters/NoteId"
-      responses:
-        "200":
-          description: The note's full markdown, including edits still in progress.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Note" }
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-    delete:
-      operationId: deleteNote
-      tags: [Notes]
-      summary: Delete a note
-      parameters:
-        - $ref: "#/components/parameters/NoteId"
-      responses:
-        "200":
-          description: Deleted.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Ok" }
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-
-  /v1/notes/{note_id}/append:
-    post:
-      operationId: appendNote
-      tags: [Notes]
-      summary: Append to a note
-      description: Adds markdown to the end. People with the note open see it arrive live.
-      parameters:
-        - $ref: "#/components/parameters/NoteId"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [text]
-              properties:
-                text: { type: string }
-      responses:
-        "200":
-          description: Appended.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Ok" }
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-
-  /v1/notes/{note_id}/section:
-    post:
-      operationId: editNoteSection
-      tags: [Notes]
-      summary: Replace a section of a note
-      description: >-
-        Replaces the body under one heading (up to the next heading of the same or higher level),
-        leaving the rest of the note alone.
-      parameters:
-        - $ref: "#/components/parameters/NoteId"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [heading, body]
-              properties:
-                heading: { type: string, description: "The heading text, e.g. `Next steps`." }
-                body: { type: string }
-      responses:
-        "200":
-          description: Replaced.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Ok" }
-        "401":
-          $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-
   /v1/libraries:
     get:
       operationId: listLibraries
       tags: [Libraries]
       summary: List libraries
       description: >-
-        Libraries you can reach. With `project_id`, only that hive mind's. Each person and each
-        hive mind also has a Notes library (`notes: true`) holding every note as `<title>.md`.
+        Libraries you can reach. With `project_id`, only that hive mind's. A note is a markdown
+        file in a library; there is no separate note type.
       parameters:
         - name: project_id
           in: query
@@ -1110,6 +956,35 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
+
+  /v1/notes/{note_id}/file:
+    get:
+      operationId: getOldNoteFile
+      tags: [Libraries]
+      summary: Find the file of an old note link
+      description: >-
+        Notes used to be their own type, with their own ids. A note is now a markdown file in a
+        library: this returns the file an old note id points at, so old links keep working.
+      parameters:
+        - name: note_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The file and its library.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [file_id, library_id]
+                properties:
+                  file_id: { type: string }
+                  library_id: { type: string }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /v1/libraries/search:
     get:
@@ -1525,11 +1400,6 @@ components:
       in: path
       required: true
       schema: { type: string }
-    NoteId:
-      name: note_id
-      in: path
-      required: true
-      schema: { type: string }
     PageId:
       name: page_id
       in: path
@@ -1816,25 +1686,6 @@ components:
         description: { type: [string, "null"] }
         role: { type: string, enum: [owner, admin, member] }
 
-    NoteSummary:
-      type: object
-      required: [id, title]
-      properties:
-        id: { type: string }
-        title: { type: string }
-        project_id: { type: [string, "null"] }
-        updated: { type: string, format: date-time }
-        index_status: { type: string, description: "Whether the note's text has reached memory yet." }
-
-    Note:
-      type: object
-      required: [id, title, content]
-      properties:
-        id: { type: string }
-        title: { type: string }
-        project_id: { type: [string, "null"] }
-        content: { type: string, description: Markdown. }
-
     Library:
       type: object
       required: [id, name]
@@ -1842,7 +1693,6 @@ components:
         id: { type: string }
         name: { type: string }
         project_id: { type: [string, "null"], description: "Set when shared with a hive mind." }
-        notes: { type: boolean, description: "The Notes library: every note as `<title>.md`." }
 
     File:
       type: object

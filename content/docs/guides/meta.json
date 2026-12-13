@@ -1,5 +1,9 @@
 {
   "title": "Guides",
   "icon": "BookOpen",
-  "pages": ["hive-minds", "notes", "libraries", "desktop-app"]
+  "pages": [
+    "hive-minds",
+    "libraries",
+    "desktop-app"
+  ]
 }

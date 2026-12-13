@@ -4,6 +4,7 @@
   "pages": [
     "listLibraries",
     "createLibrary",
+    "getOldNoteFile",
     "searchLibraries",
     "listFiles",
     "createFile",

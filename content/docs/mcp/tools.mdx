@@ -5,7 +5,8 @@ icon: Wrench
 ---
 
 Every tool acts as the signed-in user (OAuth) or the key's user. Leave `user_id` unset wherever it
-appears: identity comes from the login. Tools are only ever added, never renamed.
+appears: identity comes from the login. Tools are not renamed. The old `notes_*` tools were removed
+when notes became plain library files: use the `library_*` tools.
 
 ## Memory or library?
 
@@ -32,26 +33,6 @@ What your agent learns about you, stored as linked pages and recalled by meaning
 `search` and `fetch` follow the shape ChatGPT expects for deep research; other agents usually use
 `memory_retrieve`.
 
-## Notes (deprecated aliases)
-
-A note is a markdown file in a **Notes** library, so the `notes_*` tools are now aliases over
-library files. They keep working with the same arguments and responses (including `version` and
-`base_version`), and no tool is removed or renamed. New integrations should use the library tool
-in the last column. Notes are also indexed into memory, so `memory_retrieve` finds what they say.
-
-| Tool | Arguments | Does | Library equivalent |
-|---|---|---|---|
-| `notes_search` | `query?`, `project_id?` | List your notes (or a hive mind's), optionally only those containing `query`. | `library_search`, `library_list` |
-| `notes_read` | `note_id` | The note's full markdown and its `version`. | `library_read` |
-| `notes_create` | `title`, `project_id?` | A new note, private or in a hive mind. | `library_write` (a new `.md` file) |
-| `notes_append` | `note_id`, `text`, `base_version?` | Add markdown to the end. People with the note open see it arrive. | `library_write`, `library_edit_section` |
-| `notes_edit_section` | `note_id`, `heading`, `body`, `base_version?` | Replace what is under one heading. | `library_edit_section` |
-| `notes_write` | `note_id`, `content`, `base_version?` | Replace the whole note. | `library_write` |
-| `notes_delete` | `note_id` | Delete a note. Ask the user first. | Delete the file in the app or the files API |
-
-`library_history`, `library_restore`, `library_backlinks` and `library_orphans` work on notes too,
-since a note is a library file.
-
 ## Libraries
 
 Folders of files, synced to your computers by the desktop app. These tools are for agents that
@@ -72,7 +53,7 @@ have no local copy of the folder. See [Libraries](/docs/guides/libraries).
 
 ## Safe edits: `base_version`
 
-Reading a note or file returns its `version`. Pass it back as `base_version` when you write, and
+Reading a file returns its `version`. Pass it back as `base_version` when you write, and
 the write is refused if someone changed it in between, instead of overwriting their change.
 `library_write` on an existing file **requires** it, so an agent can't overwrite a file it never
 read.
