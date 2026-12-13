@@ -61,6 +61,7 @@ have no local copy of the folder. See [Libraries](/docs/guides/libraries).
 |---|---|---|
 | `library_list` | `library?`, `path_prefix?` | With no arguments, your libraries. With `library`, its files, optionally under a folder. |
 | `library_search` | `query`, `library?`, `path_prefix?`, `limit?` | Search file contents by keywords and meaning. Hits point at a file and line range. |
+| `search_all` | `query`, `limit?`, `project_id?` | One search over memory and libraries. Each result says whether it came from `memory` or a `library`; library hits point at a file and line range. Costs one memory read. |
 | `library_read` | `library`, `path`, `lines?` (e.g. `"40-80"`), `version?` | Read a file, or part of one, or an earlier version. Returns its `version`. |
 | `library_write` | `library`, `path`, `content`, `base_version?` | Create a file, or replace one. Replacing needs the `base_version` you read. |
 | `library_edit_section` | `library`, `path`, `heading`, `body`, `base_version?` | Replace what is under one heading of a markdown file. |
