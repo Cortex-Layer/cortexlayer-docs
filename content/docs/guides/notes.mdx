@@ -18,13 +18,16 @@ when an agent appends to a note you have open, you see the text arrive.
 
 ## From an agent
 
+The `notes_*` tools and `/v1/notes` still work and are deprecated: a note is a library file, so new
+integrations should use the `library_*` tools (see [MCP tools](/docs/mcp/tools#notes-deprecated-aliases)).
+
 Ask in plain words, for example:
 
 > Add today's decisions to my "Launch checklist" note in CortexLayer.
 
 The agent finds the note with `notes_search`, reads it with `notes_read`, then uses
 `notes_append` or `notes_edit_section`. It can pass the note's `version` back as `base_version` so
-the edit is refused if someone changed the note meanwhile. See [MCP tools](/docs/mcp/tools#notes).
+the edit is refused if someone changed the note meanwhile. See [MCP tools](/docs/mcp/tools#notes-deprecated-aliases).
 
 ## From the API
 
