@@ -10,6 +10,9 @@ export const gitConfig = {
   user: 'Cortex-Layer',
   repo: 'cortexlayer-python',
   branch: 'main',
+  // The header links to the open-source library above; each page's "Open in GitHub" links to
+  // its source file, which lives in the docs repo.
+  docsRepo: 'cortexlayer-docs',
 };
 
 const getContentUrl = createGetUrl(docsContentRoute);
