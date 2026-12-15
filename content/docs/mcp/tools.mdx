@@ -51,6 +51,14 @@ have no local copy of the folder. See [Libraries](/docs/guides/libraries).
 | `library_backlinks` | `library`, `path` | Files linking here, links made here, and files related by meaning. |
 | `library_orphans` | `library` | Markdown files with no links, and links that name no file. |
 
+## Library rules: `library_rules`
+
+Every library has an `AGENTS.md` at its root: its rules for agents. The first time a session
+uses a library, the result of that `library_*` call carries a `library_rules` field with the
+rules of each library it touched. Follow them. Later calls in the
+same session leave the field out; a client without an MCP session gets it on every call. See
+[Libraries](/docs/guides/libraries#rules-for-agents-agentsmd).
+
 ## Safe edits: `base_version`
 
 Reading a file returns its `version`. Pass it back as `base_version` when you write, and

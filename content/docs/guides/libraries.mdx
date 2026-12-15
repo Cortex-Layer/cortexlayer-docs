@@ -16,6 +16,20 @@ Agents reach files with the `library_*` tools, and memories with `memory_*`.
 A library belongs to you, or is shared with a [hive mind](/docs/guides/hive-minds), where every
 member can read and write it. Each hive mind starts with a default library.
 
+## Rules for agents: `AGENTS.md`
+
+Every library has an `AGENTS.md` file at its root with the house rules for agents: what the
+library is for, how its folders are laid out, and how to write in it. It is made with the library
+and starts with sensible defaults (search before writing, one subject per file, link new files,
+cite sources, date what can go stale). Edit it like any other file to make the rules your own.
+
+You don't have to tell an agent to read it. The first time an agent uses a library in a session,
+the tool result carries the library's rules as `library_rules`, so Claude, ChatGPT, Cursor and
+every other connected agent work by the same rules.
+
+`AGENTS.md` can be edited but not deleted or moved. It holds instructions, not knowledge, so it
+is left out of search, the graph and links.
+
 ## Notes are files
 
 There is no separate note type: a note is a markdown file in a library. Put your notes in any
